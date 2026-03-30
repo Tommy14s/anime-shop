@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8"
+        <title>form check</title>
+    </head>
+</html>
+
+<body>
+    <input type="text" id="user" placeholder="username"><br><br>
+    <input type="password" id="pass" placeholder="password"><br><br>
+    <input type="password" id="conpass" placeholder="confirm password"><br><br>
+
+    <button onclick="checkData()">Submit</button>
+
+    <script>
+        function checkData(){
+            let user = document.getElementById("user").value
+            let pass = document.getElementById("pass").value
+            let conpass = document.getElementById("conpass").value
+
+            if (user === ""){   
+                alert("user wrong!!")
+            return
+            }
+            if (pass === conpass){   
+                alert("pass wrong!!")
+            return
+            }
+
+            alert("Correct")
+        }
+    </script>
+</body>

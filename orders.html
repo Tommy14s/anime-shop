@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ประวัติคำสั่งซื้อ - Anime Shop</title>
+    <link rel="stylesheet" href="main.css">
+</head>
+<body>
+    <div id="nav-placeholder" data-active="orders"></div>
+
+    <section class="orders-section">
+        <div class="container">
+            <h1>📋 ประวัติคำสั่งซื้อ</h1>
+            <div id="ordersList"></div>
+        </div>
+    </section>
+
+    <div class="footer-bottom"><div class="container">Copyright © 2026 Anime Shop. All rights reserved.</div></div>
+
+    <script src="nav.js"></script>
+    <script src="db.js"></script>
+    <script>
+        async function loadOrders() {
+            const session = await getSession();
+            if (!session) {
+                document.getElementById('ordersList').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔒</div>
+                        <h3>กรุณาเข้าสู่ระบบ</h3>
+                        <p>คุณต้องเข้าสู่ระบบเพื่อดูประวัติคำสั่งซื้อ</p>
+                        <a href="login.html" class="btn-primary">เข้าสู่ระบบ</a>
+                    </div>`;
+                return;
+            }
+
+            const orders = await getUserOrders(session.id);
+
+            if (orders.length === 0) {
+                document.getElementById('ordersList').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <h3>ยังไม่มีคำสั่งซื้อ</h3>
+                        <p>คุณยังไม่ได้สั่งซื้อสินค้าใดๆ เริ่มช้อปปิ้งเลย!</p>
+                        <a href="books.html" class="btn-primary">ไปช้อปปิ้ง ✦</a>
+                    </div>`;
+                return;
+            }
+
+            let html = '';
+            for (const order of orders) {
+                const items = await getOrderItems(order.id);
+
+                const itemsHtml = items.map(item => `
+                    <div class="order-mini-item">
+                        <img src="${item.product_img || 'images/book1.jpg'}" alt="${item.product_name}">
+                        <span>${item.product_name} × ${item.quantity}</span>
+                    </div>
+                `).join('');
+
+                html += `
+                    <div class="order-card reveal">
+                        <div class="order-card-header">
+                            <span class="order-id-badge">คำสั่งซื้อ #${order.id}</span>
+                            <span class="order-date">📅 ${order.created_at}</span>
+                            <span class="order-status ${order.status}">${order.status === 'completed' ? '✓ สำเร็จ' : '⏳ รอดำเนินการ'}</span>
+                        </div>
+                        <div class="order-card-body">
+                            <div class="order-card-items">${itemsHtml}</div>
+                            <div class="order-card-footer">
+                                <div>
+                                    <div class="order-payment-info">💳 ${order.payment_method || 'N/A'}</div>
+                                    <div class="order-payment-info">📦 ${order.shipping_name || ''} ${order.shipping_phone || ''}</div>
+                                </div>
+                                <div style="text-align:right">
+                                    <div class="order-total-label">ยอดสุทธิ</div>
+                                    <div class="order-total-value">${order.grand_total.toLocaleString(undefined,{minimumFractionDigits:2})} ฿</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('ordersList').innerHTML = html;
+            initReveal();
+        }
+
+        loadOrders();
+    </script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>โปรไฟล์ - Anime Shop</title>
+    <link rel="stylesheet" href="main.css">
+</head>
+<body>
+    <div id="nav-placeholder" data-active=""></div>
+
+    <header class="page-header">
+        <div class="container">
+            <h1 class="animate-fadeInUp">👤 โปรไฟล์ของฉัน</h1>
+        </div>
+    </header>
+
+    <section class="profile-section">
+        <div class="container" id="profileContent"></div>
+    </section>
+
+    <div class="footer-bottom"><div class="container">Copyright © 2026 Anime Shop. All rights reserved.</div></div>
+
+    <script src="nav.js"></script>
+    <script src="db.js"></script>
+    <script>
+        async function loadProfile() {
+            const session = await getSession();
+            const container = document.getElementById('profileContent');
+
+            if(!session){
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔒</div><h3>กรุณาเข้าสู่ระบบ</h3><p>คุณต้องเข้าสู่ระบบเพื่อดูโปรไฟล์</p><a href="login.html" class="btn-primary">เข้าสู่ระบบ</a></div>';
+                return;
+            }
+
+            const user = await getUserProfile(session.id);
+            if(!user) return;
+
+            const orders = await getUserOrders(session.id);
+            const wishlist = await getUserWishlist(session.id);
+            const totalSpent = orders.reduce((sum,o) => sum + (o.grand_total || 0), 0);
+
+            container.innerHTML = `
+                <div class="profile-layout">
+                    <div class="profile-sidebar">
+                        <div class="profile-avatar-large">${user.avatar_initial || user.display_name.charAt(0).toUpperCase()}</div>
+                        <h2>${user.display_name}</h2>
+                        <p class="profile-email">${user.email}</p>
+                        <p style="font-size:0.8rem;color:var(--text-muted)">สมาชิกตั้งแต่: ${user.created_at || 'N/A'}</p>
+                        <div class="profile-stat">
+                            <div class="profile-stat-item">
+                                <div class="stat-value">${orders.length}</div>
+                                <div class="stat-label">คำสั่งซื้อ</div>
+                            </div>
+                            <div class="profile-stat-item">
+                                <div class="stat-value">${wishlist.length}</div>
+                                <div class="stat-label">รายการโปรด</div>
+                            </div>
+                            <div class="profile-stat-item">
+                                <div class="stat-value">${totalSpent.toLocaleString(undefined,{maximumFractionDigits:0})}</div>
+                                <div class="stat-label">ใช้จ่ายรวม (฿)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-main">
+                        <h2>แก้ไขข้อมูล</h2>
+                        <div id="profileMsg" class="auth-message"></div>
+                        <form onsubmit="saveProfile(event)">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="p-username">ชื่อผู้ใช้</label>
+                                    <input type="text" id="p-username" value="${user.username}" disabled style="opacity:0.5">
+                                </div>
+                                <div class="form-group">
+                                    <label for="p-email">อีเมล</label>
+                                    <input type="email" id="p-email" value="${user.email}" disabled style="opacity:0.5">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="p-display">ชื่อที่แสดง</label>
+                                <input type="text" id="p-display" value="${user.display_name || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label for="p-phone">เบอร์โทร</label>
+                                <input type="tel" id="p-phone" value="${user.phone || ''}" placeholder="0xx-xxx-xxxx">
+                            </div>
+                            <div class="form-group">
+                                <label for="p-address">ที่อยู่</label>
+                                <textarea id="p-address" class="review-textarea" style="min-height:80px" placeholder="ที่อยู่สำหรับจัดส่งสินค้า">${user.address || ''}</textarea>
+                            </div>
+                            <button type="submit" class="btn-primary">💾 บันทึกข้อมูล</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function saveProfile(e) {
+            e.preventDefault();
+            const session = await getSession();
+            if(!session) return;
+
+            const dn = document.getElementById('p-display').value.trim();
+            const ph = document.getElementById('p-phone').value.trim();
+            const addr = document.getElementById('p-address').value.trim();
+
+            const ok = await updateProfile(session.id, dn || session.username, ph, addr);
+            const msg = document.getElementById('profileMsg');
+            if(ok){
+                msg.className = 'auth-message show success';
+                msg.textContent = 'บันทึกข้อมูลสำเร็จ!';
+                clearSessionCache();
+                updateAuthUI();
+            } else {
+                msg.className = 'auth-message show error';
+                msg.textContent = 'เกิดข้อผิดพลาด';
+            }
+        }
+
+        loadProfile();
+    </script>
+</body>
+</html>

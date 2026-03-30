@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายการโปรด - Anime Shop</title>
+    <link rel="stylesheet" href="main.css">
+</head>
+<body>
+    <div id="nav-placeholder" data-active="wishlist"></div>
+
+    <header class="page-header">
+        <div class="container">
+            <h1 class="animate-fadeInUp">♥ รายการโปรด</h1>
+            <p class="animate-fadeInUp animate-delay-1">สินค้าที่คุณบันทึกไว้</p>
+        </div>
+    </header>
+
+    <section class="wishlist-section">
+        <div class="container">
+            <div id="wishlistContent"></div>
+        </div>
+    </section>
+
+    <div class="footer-bottom"><div class="container">Copyright © 2026 Anime Shop. All rights reserved.</div></div>
+
+    <script src="nav.js"></script>
+    <script src="db.js"></script>
+    <script>
+        async function loadWishlist() {
+            const session = await getSession();
+            const container = document.getElementById('wishlistContent');
+
+            if(!session){
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔒</div><h3>กรุณาเข้าสู่ระบบ</h3><p>คุณต้องเข้าสู่ระบบเพื่อดูรายการโปรด</p><a href="login.html" class="btn-primary">เข้าสู่ระบบ</a></div>';
+                return;
+            }
+
+            const items = await getUserWishlist(session.id);
+
+            if(items.length === 0){
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">💔</div><h3>ยังไม่มีสินค้าในรายการโปรด</h3><p>กดปุ่ม ♥ ที่หน้าสินค้าเพื่อเพิ่มสินค้าที่ชอบ</p><a href="books.html" class="btn-primary">ไปช้อปปิ้ง ✦</a></div>';
+                return;
+            }
+
+            container.innerHTML = `<div class="wishlist-grid">${items.map(item => `
+                <div class="wishlist-card">
+                    <button class="wishlist-remove-btn" onclick="removeWish(${item.product_id})" title="ลบ">✕</button>
+                    <div class="wishlist-card-img"><img src="${item.product_img || 'images/book1.jpg'}" alt="${item.product_name}"></div>
+                    <div class="wishlist-card-body">
+                        <h3>${item.product_name}</h3>
+                        <div class="wishlist-price">${item.product_price ? item.product_price.toLocaleString() + ' ฿' : ''}</div>
+                        <a href="cart.html" class="buy-btn" style="margin-top:12px;display:inline-block">สั่งซื้อ</a>
+                    </div>
+                </div>
+            `).join('')}</div>`;
+        }
+
+        async function removeWish(productId) {
+            const session = await getSession();
+            if(!session) return;
+            await removeFromWishlist(session.id, productId);
+            loadWishlist();
+        }
+
+        loadWishlist();
+    </script>
+</body>
+</html>

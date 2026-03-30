@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="สมัครสมาชิก Anime Shop - ฝืนลิขิตฟ้าข้าขอเป็นเซียน">
+    <title>สมัครสมาชิก - Anime Shop</title>
+    <link rel="stylesheet" href="main.css">
+</head>
+<body>
+    <div id="nav-placeholder" data-active=""></div>
+
+    <section class="auth-section">
+        <div class="auth-bg"><img src="images/login-bg.jpg" alt="Background"></div>
+        <div class="auth-floating-shapes">
+            <div class="auth-shape auth-shape-1"></div>
+            <div class="auth-shape auth-shape-2"></div>
+            <div class="auth-shape auth-shape-3"></div>
+        </div>
+
+        <div class="auth-container">
+            <div class="auth-side-panel animate-slideInLeft">
+                <div class="auth-side-content">
+                    <div class="auth-side-logo">✦</div>
+                    <h2>เริ่มต้นเส้นทาง<br><span class="gradient-text">สู่โลกเซียน</span></h2>
+                    <p>สร้างบัญชีเพื่อเข้าถึงสินค้าสุดพิเศษ ของสะสม และสิทธิพิเศษมากมาย</p>
+                    <div class="auth-side-features">
+                        <div class="auth-feature">
+                            <span class="auth-feature-icon">✨</span>
+                            <span>สมาชิกพิเศษ รับส่วนลด</span>
+                        </div>
+                        <div class="auth-feature">
+                            <span class="auth-feature-icon">🎯</span>
+                            <span>สินค้าลิมิเต็ดเอดิชัน</span>
+                        </div>
+                        <div class="auth-feature">
+                            <span class="auth-feature-icon">🚚</span>
+                            <span>จัดส่งฟรีออเดอร์แรก</span>
+                        </div>
+                        <div class="auth-feature">
+                            <span class="auth-feature-icon">🎁</span>
+                            <span>สิทธิพิเศษเฉพาะสมาชิก</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-card auth-card-register animate-fadeInUp">
+                <div class="auth-card-header">
+                    <div class="auth-card-icon">🌟</div>
+                    <h2>สมัครสมาชิก</h2>
+                    <p>สร้างบัญชีเพื่อเข้าสู่โลกเซียน</p>
+                </div>
+                <div id="regMessage" class="auth-message"></div>
+                <form id="regForm" onsubmit="handleReg(event)">
+                    <div class="form-group">
+                        <label for="reg-display">
+                            <span class="label-icon">😊</span> ชื่อที่แสดง
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="reg-display" placeholder="เช่น หวังหลิน">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reg-user">
+                                <span class="label-icon">👤</span> ชื่อผู้ใช้ *
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="text" id="reg-user" placeholder="อย่างน้อย 3 ตัวอักษร" required minlength="3">
+                            </div>
+                            <div class="form-error" id="err-user"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-email">
+                                <span class="label-icon">📧</span> อีเมล *
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="email" id="reg-email" placeholder="example@email.com" required>
+                            </div>
+                            <div class="form-error" id="err-email"></div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reg-pass">
+                                <span class="label-icon">🔒</span> รหัสผ่าน *
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="password" id="reg-pass" placeholder="อย่างน้อย 4 ตัวอักษร" required minlength="4">
+                                <button type="button" class="toggle-password" onclick="togglePasswordVisibility(this)">👁️</button>
+                            </div>
+                            <div class="form-error" id="err-pass"></div>
+                            <div class="password-strength" id="passStrength">
+                                <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+                                <span class="strength-text" id="strengthText"></span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-confirm">
+                                <span class="label-icon">🔐</span> ยืนยันรหัสผ่าน *
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="password" id="reg-confirm" placeholder="กรอกรหัสผ่านอีกครั้ง" required>
+                            </div>
+                            <div class="form-error" id="err-confirm"></div>
+                        </div>
+                    </div>
+                    <button type="submit" class="auth-submit" id="regBtn">
+                        <span class="btn-text">สมัครสมาชิก</span>
+                        <span class="btn-loader" style="display:none">⟳</span>
+                    </button>
+                </form>
+                <div class="auth-divider">
+                    <span>หรือ</span>
+                </div>
+                <div class="auth-footer">
+                    <p>มีบัญชีอยู่แล้ว? <a href="login.html">เข้าสู่ระบบที่นี่ →</a></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="footer-bottom"><div class="container">Copyright © 2026 Anime Shop. All rights reserved.</div></div>
+
+    <script src="nav.js"></script>
+    <script src="db.js?v=2"></script>
+    <script>
+        function showMsg(t, m) {
+            const el = document.getElementById('regMessage');
+            el.className = `auth-message show ${t}`;
+            el.textContent = m;
+        }
+
+        function showErr(id, m) {
+            const el = document.getElementById('err-' + id);
+            if (el) { el.textContent = m; el.classList.add('show'); }
+            document.getElementById('reg-' + id)?.classList.add('error');
+        }
+
+        function clearErrs() {
+            document.querySelectorAll('.form-error').forEach(e => { e.classList.remove('show'); e.textContent = ''; });
+            document.querySelectorAll('.form-group input').forEach(e => e.classList.remove('error'));
+        }
+
+        function togglePasswordVisibility(btn) {
+            const input = btn.previousElementSibling;
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                btn.textContent = '👁️';
+            }
+        }
+
+        // Password strength meter
+        document.getElementById('reg-pass')?.addEventListener('input', function() {
+            const val = this.value;
+            const fill = document.getElementById('strengthFill');
+            const text = document.getElementById('strengthText');
+            let score = 0;
+            if (val.length >= 4) score++;
+            if (val.length >= 6) score++;
+            if (/[A-Z]/.test(val)) score++;
+            if (/[0-9]/.test(val)) score++;
+            if (/[^a-zA-Z0-9]/.test(val)) score++;
+
+            const levels = [
+                { width: '0%', color: 'transparent', label: '' },
+                { width: '20%', color: '#e74c3c', label: 'อ่อนมาก' },
+                { width: '40%', color: '#e67e22', label: 'อ่อน' },
+                { width: '60%', color: '#f1c40f', label: 'ปานกลาง' },
+                { width: '80%', color: '#2ecc71', label: 'แข็งแรง' },
+                { width: '100%', color: '#00b894', label: 'แข็งแรงมาก' }
+            ];
+
+            const level = levels[Math.min(score, 5)];
+            fill.style.width = level.width;
+            fill.style.background = level.color;
+            text.textContent = val.length > 0 ? level.label : '';
+            text.style.color = level.color;
+        });
+
+        async function handleReg(e) {
+            e.preventDefault(); clearErrs();
+            const dn = document.getElementById('reg-display').value.trim();
+            const u = document.getElementById('reg-user').value.trim();
+            const em = document.getElementById('reg-email').value.trim();
+            const p = document.getElementById('reg-pass').value;
+            const c = document.getElementById('reg-confirm').value;
+            let err = false;
+            if (u.length < 3) { showErr('user', 'ชื่อผู้ใช้ต้องมีอย่างน้อย 3 ตัวอักษร'); err = true; }
+            if (!em.includes('@')) { showErr('email', 'รูปแบบอีเมลไม่ถูกต้อง'); err = true; }
+            if (p.length < 4) { showErr('pass', 'รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร'); err = true; }
+            if (p !== c) { showErr('confirm', 'รหัสผ่านไม่ตรงกัน'); err = true; }
+            if (err) return;
+
+            const btn = document.getElementById('regBtn');
+            const btnText = btn.querySelector('.btn-text');
+            const btnLoader = btn.querySelector('.btn-loader');
+            btn.disabled = true;
+            btnText.textContent = 'กำลังสมัคร...';
+            btnLoader.style.display = 'inline-block';
+
+            const r = await registerUser(u, em, p, dn);
+            if (r.success) {
+                showMsg('success', r.message);
+                btn.classList.add('success');
+                btnText.textContent = '✓ สมัครสำเร็จ!';
+                btnLoader.style.display = 'none';
+                setTimeout(() => window.location.href = 'login.html', 1500);
+            } else {
+                showMsg('error', r.message);
+                btn.disabled = false;
+                btnText.textContent = 'สมัครสมาชิก';
+                btnLoader.style.display = 'none';
+                btn.classList.add('shake');
+                setTimeout(() => btn.classList.remove('shake'), 500);
+            }
+        }
+    </script>
+</body>
+</html>

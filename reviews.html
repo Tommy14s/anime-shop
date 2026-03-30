@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รีวิวสินค้า - Anime Shop</title>
+    <link rel="stylesheet" href="main.css">
+</head>
+<body>
+    <div id="nav-placeholder" data-active="reviews"></div>
+
+    <header class="page-header">
+        <div class="container">
+            <h1 class="animate-fadeInUp">⭐ รีวิวสินค้า</h1>
+            <p class="animate-fadeInUp animate-delay-1">แบ่งปันประสบการณ์ของคุณกับผู้บำเพ็ญเพียรท่านอื่น</p>
+        </div>
+    </header>
+
+    <section class="reviews-section">
+        <div class="container">
+            <!-- Write Review Form -->
+            <div class="review-form-card" id="reviewFormArea">
+                <h2>✍ เขียนรีวิว</h2>
+                <div id="reviewMsg" class="auth-message"></div>
+                <form onsubmit="submitReview(event)">
+                    <div class="form-group">
+                        <label for="review-product">เลือกสินค้า</label>
+                        <select id="review-product" class="form-group input" style="width:100%;padding:13px 16px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:var(--text-primary);font-family:inherit;font-size:0.95rem">
+                            <option value="">-- เลือกสินค้า --</option>
+                            <option value="1" data-name="ฝืนลิขิตฟ้าฯ เล่ม 1">ฝืนลิขิตฟ้าฯ เล่ม 1</option>
+                            <option value="2" data-name="ฝืนลิขิตฟ้าฯ เล่ม 2">ฝืนลิขิตฟ้าฯ เล่ม 2</option>
+                            <option value="3" data-name="ฝืนลิขิตฟ้าฯ เล่ม 3">ฝืนลิขิตฟ้าฯ เล่ม 3</option>
+                            <option value="4" data-name="ฝืนลิขิตฟ้าฯ เล่ม 4">ฝืนลิขิตฟ้าฯ เล่ม 4</option>
+                            <option value="5" data-name="ฝืนลิขิตฟ้าฯ เล่ม 5">ฝืนลิขิตฟ้าฯ เล่ม 5</option>
+                            <option value="6" data-name="Special: ภาคพิเศษ">Special: ภาคพิเศษ</option>
+                            <option value="7" data-name="ฝืนลิขิตฟ้าฯ เล่ม 7">ฝืนลิขิตฟ้าฯ เล่ม 7</option>
+                            <option value="8" data-name="Box Set Limited">Box Set Limited</option>
+                            <option value="101" data-name="ฟิกเกอร์ หวังหลิน">ฟิกเกอร์ หวังหลิน</option>
+                            <option value="102" data-name="สร้อยคอลูกปัดฝืนลิขิต">สร้อยคอลูกปัดฝืนลิขิต</option>
+                            <option value="201" data-name="Official Poster A2">Official Poster A2</option>
+                            <option value="202" data-name="สติกเกอร์ Chibi">สติกเกอร์ Chibi</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>คะแนน</label>
+                        <div class="star-rating">
+                            <input type="radio" name="rating" id="star5" value="5"><label for="star5">★</label>
+                            <input type="radio" name="rating" id="star4" value="4"><label for="star4">★</label>
+                            <input type="radio" name="rating" id="star3" value="3" checked><label for="star3">★</label>
+                            <input type="radio" name="rating" id="star2" value="2"><label for="star2">★</label>
+                            <input type="radio" name="rating" id="star1" value="1"><label for="star1">★</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="review-comment">ความคิดเห็น</label>
+                        <textarea id="review-comment" class="review-textarea" placeholder="เล่าประสบการณ์ของคุณ..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="reviewBtn">ส่งรีวิว</button>
+                </form>
+            </div>
+
+            <!-- Reviews List -->
+            <h2 style="margin-bottom:20px;font-size:1.3rem">📖 รีวิวทั้งหมด</h2>
+            <div class="reviews-list" id="reviewsList"></div>
+        </div>
+    </section>
+
+    <div class="footer-bottom"><div class="container">Copyright © 2026 Anime Shop. All rights reserved.</div></div>
+
+    <script src="nav.js"></script>
+    <script src="db.js"></script>
+    <script>
+        function showMsg(t,m){const el=document.getElementById('reviewMsg');el.className=`auth-message show ${t}`;el.textContent=m;}
+
+        async function submitReview(e) {
+            e.preventDefault();
+            const session = await getSession();
+            if(!session){alert('กรุณาเข้าสู่ระบบก่อน');window.location.href='login.html';return;}
+
+            const sel = document.getElementById('review-product');
+            const productId = parseInt(sel.value);
+            const productName = sel.options[sel.selectedIndex]?.dataset?.name || '';
+            const rating = parseInt(document.querySelector('input[name="rating"]:checked')?.value || 3);
+            const comment = document.getElementById('review-comment').value.trim();
+
+            if(!productId){showMsg('error','กรุณาเลือกสินค้า');return;}
+            if(!comment){showMsg('error','กรุณาเขียนความคิดเห็น');return;}
+
+            const ok = await addReview(session.id, productId, productName, rating, comment);
+            if(ok){
+                showMsg('success','ส่งรีวิวสำเร็จ!');
+                document.getElementById('review-comment').value = '';
+                loadReviews();
+            } else {
+                showMsg('error','เกิดข้อผิดพลาด');
+            }
+        }
+
+        async function loadReviews() {
+            const reviews = await getAllReviews();
+            const list = document.getElementById('reviewsList');
+
+            if(reviews.length===0){
+                list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">💭</div><h3>ยังไม่มีรีวิว</h3><p>เป็นคนแรกที่รีวิวสินค้าของเรา!</p></div>';
+                return;
+            }
+
+            list.innerHTML = reviews.map(r => {
+                const stars = '★'.repeat(r.rating) + '☆'.repeat(5-r.rating);
+                return `
+                <div class="review-card">
+                    <div class="review-card-header">
+                        <div class="review-avatar">${r.avatar_initial || 'U'}</div>
+                        <div class="review-meta">
+                            <div class="reviewer-name">${r.display_name}</div>
+                            <div class="review-date">${r.created_at}</div>
+                        </div>
+                        <div class="review-stars">${stars}</div>
+                    </div>
+                    <div class="review-product-badge">📦 ${r.product_name}</div>
+                    <div class="review-comment">${r.comment}</div>
+                </div>`;
+            }).join('');
+        }
+
+        // Check login for form visibility
+        (async () => {
+            const s = await getSession();
+            if(!s){
+                document.getElementById('reviewFormArea').innerHTML = '<div style="text-align:center;padding:30px;color:var(--text-secondary)"><p>กรุณา<a href="login.html" style="color:var(--accent-primary-light);font-weight:600"> เข้าสู่ระบบ </a>เพื่อเขียนรีวิว</p></div>';
+            }
+        })();
+
+        loadReviews();
+    </script>
+</body>
+</html>

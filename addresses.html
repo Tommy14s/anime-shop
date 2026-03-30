@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="จัดการที่อยู่จัดส่ง - Anime Shop">
+    <title>ที่อยู่จัดส่ง - Anime Shop</title>
+    <link rel="stylesheet" href="main.css">
+</head>
+<body>
+    <div id="nav-placeholder" data-active="addresses"></div>
+
+    <header class="page-header">
+        <div class="container">
+            <h1 class="animate-fadeInUp">📍 ที่อยู่จัดส่ง</h1>
+            <p class="animate-fadeInUp animate-delay-1">จัดการที่อยู่สำหรับจัดส่งสินค้าของคุณ</p>
+        </div>
+    </header>
+
+    <section class="addresses-section">
+        <div class="container" id="addressesContent">
+            <!-- Content loaded by JS -->
+        </div>
+    </section>
+
+    <!-- Add/Edit Address Modal -->
+    <div class="modal-overlay" id="addressModal">
+        <div class="modal-card animate-fadeInUp">
+            <div class="modal-header">
+                <h2 id="modalTitle">➕ เพิ่มที่อยู่ใหม่</h2>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div id="modalMessage" class="auth-message"></div>
+            <form id="addressForm" onsubmit="saveAddress(event)">
+                <input type="hidden" id="addr-id" value="">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="addr-label">
+                            <span class="label-icon">🏷️</span> ชื่อที่อยู่ *
+                        </label>
+                        <input type="text" id="addr-label" placeholder="เช่น บ้าน, ที่ทำงาน, หอพัก" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="addr-name">
+                            <span class="label-icon">👤</span> ชื่อผู้รับ *
+                        </label>
+                        <input type="text" id="addr-name" placeholder="ชื่อ-นามสกุลผู้รับ" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="addr-phone">
+                            <span class="label-icon">📱</span> เบอร์โทรศัพท์ *
+                        </label>
+                        <input type="tel" id="addr-phone" placeholder="0xx-xxx-xxxx" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="addr-postal">
+                            <span class="label-icon">📮</span> รหัสไปรษณีย์ *
+                        </label>
+                        <input type="text" id="addr-postal" placeholder="เช่น 10110" required maxlength="5">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="addr-address">
+                        <span class="label-icon">🏠</span> ที่อยู่ *
+                    </label>
+                    <textarea id="addr-address" class="review-textarea" placeholder="บ้านเลขที่ หมู่ ซอย ถนน" required style="min-height:70px"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="addr-district">
+                            <span class="label-icon">📍</span> แขวง/ตำบล *
+                        </label>
+                        <input type="text" id="addr-district" placeholder="แขวง/ตำบล" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="addr-amphoe">
+                            <span class="label-icon">📍</span> เขต/อำเภอ *
+                        </label>
+                        <input type="text" id="addr-amphoe" placeholder="เขต/อำเภอ" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="addr-province">
+                        <span class="label-icon">🗺️</span> จังหวัด *
+                    </label>
+                    <input type="text" id="addr-province" placeholder="จังหวัด" required>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="addr-default">
+                        <span class="checkmark"></span>
+                        ตั้งเป็นที่อยู่เริ่มต้น
+                    </label>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-outline" onclick="closeModal()">ยกเลิก</button>
+                    <button type="submit" class="btn-primary" id="saveAddrBtn">💾 บันทึกที่อยู่</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="footer-bottom"><div class="container">Copyright © 2026 Anime Shop. All rights reserved.</div></div>
+
+    <script src="nav.js"></script>
+    <script src="db.js"></script>
+    <script>
+        let addresses = [];
+
+        async function loadAddresses() {
+            const session = await getSession();
+            const container = document.getElementById('addressesContent');
+
+            if (!session) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔒</div>
+                        <h3>กรุณาเข้าสู่ระบบ</h3>
+                        <p>คุณต้องเข้าสู่ระบบเพื่อจัดการที่อยู่จัดส่ง</p>
+                        <a href="login.html" class="btn-primary">เข้าสู่ระบบ</a>
+                    </div>`;
+                return;
+            }
+
+            const data = await apiCall('/api/addresses');
+            addresses = data.success ? data.addresses : [];
+
+            renderAddresses();
+        }
+
+        function renderAddresses() {
+            const container = document.getElementById('addressesContent');
+
+            if (addresses.length === 0) {
+                container.innerHTML = `
+                    <div class="addresses-empty">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📍</div>
+                            <h3>ยังไม่มีที่อยู่จัดส่ง</h3>
+                            <p>เพิ่มที่อยู่เพื่อความสะดวกในการสั่งซื้อสินค้า</p>
+                            <button class="btn-primary" onclick="openAddModal()">➕ เพิ่มที่อยู่ใหม่</button>
+                        </div>
+                    </div>`;
+                return;
+            }
+
+            const defaultAddr = addresses.find(a => a.is_default);
+            const otherAddrs = addresses.filter(a => !a.is_default);
+
+            let html = `
+                <div class="addresses-header">
+                    <div class="addresses-count">
+                        <span class="count-badge">${addresses.length}</span> ที่อยู่จัดส่ง
+                    </div>
+                    <button class="btn-primary btn-sm" onclick="openAddModal()">➕ เพิ่มที่อยู่ใหม่</button>
+                </div>`;
+
+            if (defaultAddr) {
+                html += `
+                <div class="address-section-title">
+                    <span class="section-badge default">⭐ ที่อยู่เริ่มต้น</span>
+                </div>
+                ${renderAddressCard(defaultAddr, true)}`;
+            }
+
+            if (otherAddrs.length > 0) {
+                html += `
+                <div class="address-section-title">
+                    <span class="section-badge">📍 ที่อยู่อื่นๆ</span>
+                </div>
+                <div class="addresses-grid">
+                    ${otherAddrs.map(a => renderAddressCard(a, false)).join('')}
+                </div>`;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function renderAddressCard(addr, isDefault) {
+            return `
+            <div class="address-card ${isDefault ? 'address-card-default' : ''}">
+                <div class="address-card-header">
+                    <div class="address-label">
+                        <span class="address-label-icon">${getAddressIcon(addr.label)}</span>
+                        <span class="address-label-text">${addr.label}</span>
+                        ${isDefault ? '<span class="default-badge">เริ่มต้น</span>' : ''}
+                    </div>
+                    <div class="address-actions">
+                        ${!isDefault ? `<button class="addr-action-btn" onclick="setDefault(${addr.id})" title="ตั้งเป็นเริ่มต้น">⭐</button>` : ''}
+                        <button class="addr-action-btn" onclick="editAddress(${addr.id})" title="แก้ไข">✏️</button>
+                        <button class="addr-action-btn danger" onclick="deleteAddress(${addr.id})" title="ลบ">🗑️</button>
+                    </div>
+                </div>
+                <div class="address-card-body">
+                    <div class="address-info-row">
+                        <span class="info-icon">👤</span>
+                        <span class="info-text"><strong>${addr.recipient_name}</strong></span>
+                    </div>
+                    <div class="address-info-row">
+                        <span class="info-icon">📱</span>
+                        <span class="info-text">${addr.phone}</span>
+                    </div>
+                    <div class="address-info-row">
+                        <span class="info-icon">🏠</span>
+                        <span class="info-text">${addr.address_line} ${addr.district} ${addr.amphoe} ${addr.province} ${addr.postal_code}</span>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function getAddressIcon(label) {
+            const lower = (label || '').toLowerCase();
+            if (lower.includes('บ้าน') || lower.includes('home')) return '🏠';
+            if (lower.includes('ทำงาน') || lower.includes('office') || lower.includes('ออฟฟิศ')) return '🏢';
+            if (lower.includes('หอ') || lower.includes('dorm') || lower.includes('คอนโด')) return '🏬';
+            return '📍';
+        }
+
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = '➕ เพิ่มที่อยู่ใหม่';
+            document.getElementById('addressForm').reset();
+            document.getElementById('addr-id').value = '';
+            document.getElementById('modalMessage').className = 'auth-message';
+            document.getElementById('addressModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function editAddress(id) {
+            const addr = addresses.find(a => a.id === id);
+            if (!addr) return;
+
+            document.getElementById('modalTitle').textContent = '✏️ แก้ไขที่อยู่';
+            document.getElementById('addr-id').value = addr.id;
+            document.getElementById('addr-label').value = addr.label || '';
+            document.getElementById('addr-name').value = addr.recipient_name || '';
+            document.getElementById('addr-phone').value = addr.phone || '';
+            document.getElementById('addr-postal').value = addr.postal_code || '';
+            document.getElementById('addr-address').value = addr.address_line || '';
+            document.getElementById('addr-district').value = addr.district || '';
+            document.getElementById('addr-amphoe').value = addr.amphoe || '';
+            document.getElementById('addr-province').value = addr.province || '';
+            document.getElementById('addr-default').checked = addr.is_default === 1;
+            document.getElementById('modalMessage').className = 'auth-message';
+            document.getElementById('addressModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('addressModal').classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        async function saveAddress(e) {
+            e.preventDefault();
+            const id = document.getElementById('addr-id').value;
+            const body = {
+                label: document.getElementById('addr-label').value.trim(),
+                recipientName: document.getElementById('addr-name').value.trim(),
+                phone: document.getElementById('addr-phone').value.trim(),
+                postalCode: document.getElementById('addr-postal').value.trim(),
+                addressLine: document.getElementById('addr-address').value.trim(),
+                district: document.getElementById('addr-district').value.trim(),
+                amphoe: document.getElementById('addr-amphoe').value.trim(),
+                province: document.getElementById('addr-province').value.trim(),
+                isDefault: document.getElementById('addr-default').checked
+            };
+
+            const btn = document.getElementById('saveAddrBtn');
+            btn.disabled = true;
+            btn.textContent = '💾 กำลังบันทึก...';
+
+            let result;
+            if (id) {
+                result = await apiCall(`/api/addresses/${id}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(body)
+                });
+            } else {
+                result = await apiCall('/api/addresses', {
+                    method: 'POST',
+                    body: JSON.stringify(body)
+                });
+            }
+
+            const msg = document.getElementById('modalMessage');
+            if (result.success) {
+                msg.className = 'auth-message show success';
+                msg.textContent = id ? 'แก้ไขที่อยู่สำเร็จ!' : 'เพิ่มที่อยู่สำเร็จ!';
+                setTimeout(() => {
+                    closeModal();
+                    loadAddresses();
+                }, 800);
+            } else {
+                msg.className = 'auth-message show error';
+                msg.textContent = result.message || 'เกิดข้อผิดพลาด';
+            }
+
+            btn.disabled = false;
+            btn.textContent = '💾 บันทึกที่อยู่';
+        }
+
+        async function deleteAddress(id) {
+            if (!confirm('ต้องการลบที่อยู่นี้หรือไม่?')) return;
+            const result = await apiCall(`/api/addresses/${id}`, { method: 'DELETE' });
+            if (result.success) {
+                loadAddresses();
+            } else {
+                alert(result.message || 'เกิดข้อผิดพลาด');
+            }
+        }
+
+        async function setDefault(id) {
+            const result = await apiCall(`/api/addresses/${id}/default`, { method: 'PUT' });
+            if (result.success) {
+                loadAddresses();
+            }
+        }
+
+        // Close modal on overlay click
+        document.getElementById('addressModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        loadAddresses();
+    </script>
+</body>
+</html>

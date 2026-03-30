@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชำระเงิน - Anime Shop</title>
+    <link rel="stylesheet" href="main.css">
+</head>
+<body>
+    <div id="nav-placeholder" data-active="cart"></div>
+
+    <section class="payment-section">
+        <div class="container">
+            <h1>💳 ชำระเงิน</h1>
+
+            <div class="payment-layout">
+                <!-- Left: Form -->
+                <div>
+                    <!-- Shipping Info -->
+                    <div class="payment-form-card" style="margin-bottom:20px">
+                        <h2>📦 ข้อมูลจัดส่ง</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="ship-name">ชื่อ-นามสกุล *</label>
+                                <input type="text" id="ship-name" placeholder="ชื่อผู้รับ" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="ship-phone">เบอร์โทร *</label>
+                                <input type="tel" id="ship-phone" placeholder="0xx-xxx-xxxx" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="ship-address">ที่อยู่จัดส่ง *</label>
+                            <textarea id="ship-address" class="review-textarea" style="min-height:80px" placeholder="บ้านเลขที่ ซอย ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด รหัสไปรษณีย์" required></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="payment-form-card">
+                        <h2>💳 วิธีชำระเงิน</h2>
+                        <div class="payment-methods" id="paymentMethods">
+                            <div class="payment-method-card selected" onclick="selectPayment(this,'credit_card')">
+                                <span class="method-icon">💳</span>
+                                <span class="method-name">บัตรเครดิต</span>
+                            </div>
+                            <div class="payment-method-card" onclick="selectPayment(this,'bank_transfer')">
+                                <span class="method-icon">🏦</span>
+                                <span class="method-name">โอนเงิน</span>
+                            </div>
+                            <div class="payment-method-card" onclick="selectPayment(this,'promptpay')">
+                                <span class="method-icon">📱</span>
+                                <span class="method-name">PromptPay</span>
+                            </div>
+                            <div class="payment-method-card" onclick="selectPayment(this,'cod')">
+                                <span class="method-icon">📦</span>
+                                <span class="method-name">เก็บเงินปลายทาง</span>
+                            </div>
+                            <div class="payment-method-card" onclick="selectPayment(this,'truemoney')">
+                                <span class="method-icon">🔴</span>
+                                <span class="method-name">TrueMoney</span>
+                            </div>
+                            <div class="payment-method-card" onclick="selectPayment(this,'linepay')">
+                                <span class="method-icon">💚</span>
+                                <span class="method-name">LINE Pay</span>
+                            </div>
+                        </div>
+
+                        <!-- Credit Card Fields -->
+                        <div id="ccFields">
+                            <div class="form-group">
+                                <label for="cc-number">หมายเลขบัตร</label>
+                                <input type="text" id="cc-number" placeholder="xxxx xxxx xxxx xxxx" maxlength="19">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="cc-expiry">วันหมดอายุ</label>
+                                    <input type="text" id="cc-expiry" placeholder="MM/YY" maxlength="5">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cc-cvv">CVV</label>
+                                    <input type="text" id="cc-cvv" placeholder="xxx" maxlength="3">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="payMessage" class="auth-message" style="margin-top:16px"></div>
+                        <button class="checkout-btn" onclick="confirmPayment()" id="payBtn" style="margin-top:16px">✦ ยืนยันการชำระเงิน</button>
+                    </div>
+                </div>
+
+                <!-- Right: Order Summary -->
+                <div class="order-summary-side">
+                    <div class="payment-form-card">
+                        <h2>📋 สรุปคำสั่งซื้อ</h2>
+                        <div class="order-items-list" id="orderItems"></div>
+                        <div class="summary-row"><span>ยอดรวมสินค้า</span><span id="pay-subtotal">0 ฿</span></div>
+                        <div class="summary-row discount-text"><span>ส่วนลด 10%</span><span id="pay-discount">-0 ฿</span></div>
+                        <div class="summary-row"><span>VAT 7%</span><span id="pay-vat">0 ฿</span></div>
+                        <div class="summary-row total"><span>ยอดสุทธิ</span><span id="pay-total">0 ฿</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="footer-bottom"><div class="container">Copyright © 2026 Anime Shop. All rights reserved.</div></div>
+
+    <script src="nav.js"></script>
+    <script src="db.js"></script>
+    <script>
+        let selectedPayment = 'credit_card';
+        let cartItems = [];
+
+        function selectPayment(el, method) {
+            document.querySelectorAll('.payment-method-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedPayment = method;
+            document.getElementById('ccFields').style.display = method === 'credit_card' ? 'block' : 'none';
+        }
+
+        function loadCart() {
+            const data = sessionStorage.getItem('checkout_cart');
+            if (!data) { window.location.href = 'cart.html'; return; }
+            cartItems = JSON.parse(data);
+            if (cartItems.length === 0) { window.location.href = 'cart.html'; return; }
+
+            const list = document.getElementById('orderItems');
+            list.innerHTML = cartItems.map(item => `
+                <div class="order-item-row">
+                    <img src="${item.img}" alt="${item.name}">
+                    <div class="item-info">
+                        <h4>${item.name}</h4>
+                        <span>${item.price.toLocaleString()} ฿ × ${item.qty}</span>
+                    </div>
+                    <div class="item-price">${(item.price*item.qty).toLocaleString()} ฿</div>
+                </div>
+            `).join('');
+
+            // Calculate totals
+            let sub = 0, cnt = 0;
+            cartItems.forEach(p => { sub += p.price * p.qty; cnt += p.qty; });
+            let disc = cnt >= 5 ? sub * 0.1 : 0;
+            let after = sub - disc, vat = after * 0.07, grand = after + vat;
+
+            document.getElementById('pay-subtotal').textContent = sub.toLocaleString(undefined,{minimumFractionDigits:2}) + ' ฿';
+            document.getElementById('pay-discount').textContent = '-' + disc.toLocaleString(undefined,{minimumFractionDigits:2}) + ' ฿';
+            document.getElementById('pay-vat').textContent = vat.toLocaleString(undefined,{minimumFractionDigits:2}) + ' ฿';
+            document.getElementById('pay-total').textContent = grand.toLocaleString(undefined,{minimumFractionDigits:2}) + ' ฿';
+        }
+
+        async function confirmPayment() {
+            const session = await getSession();
+            if (!session) { alert('กรุณาเข้าสู่ระบบก่อน'); window.location.href = 'login.html'; return; }
+
+            const name = document.getElementById('ship-name').value.trim();
+            const phone = document.getElementById('ship-phone').value.trim();
+            const address = document.getElementById('ship-address').value.trim();
+
+            if (!name || !phone || !address) {
+                showPayMsg('error', 'กรุณากรอกข้อมูลจัดส่งให้ครบ');
+                return;
+            }
+
+            const btn = document.getElementById('payBtn');
+            btn.disabled = true; btn.textContent = 'กำลังดำเนินการ...';
+
+            let sub = 0, cnt = 0;
+            cartItems.forEach(p => { sub += p.price * p.qty; cnt += p.qty; });
+            let disc = cnt >= 5 ? sub * 0.1 : 0;
+            let after = sub - disc, vat = after * 0.07, grand = after + vat;
+
+            const payMethodLabels = {
+                'credit_card': 'บัตรเครดิต',
+                'bank_transfer': 'โอนเงิน',
+                'promptpay': 'PromptPay',
+                'cod': 'เก็บเงินปลายทาง',
+                'truemoney': 'TrueMoney',
+                'linepay': 'LINE Pay'
+            };
+
+            const orderId = await createOrder(
+                session.id,
+                cartItems,
+                sub, disc, vat, grand,
+                payMethodLabels[selectedPayment] || selectedPayment,
+                { name, phone, address }
+            );
+
+            if (orderId) {
+                showPayMsg('success', `ชำระเงินสำเร็จ! คำสั่งซื้อ #${orderId}`);
+                sessionStorage.removeItem('checkout_cart');
+                setTimeout(() => window.location.href = 'orders.html', 2000);
+            } else {
+                showPayMsg('error', 'เกิดข้อผิดพลาด กรุณาลองใหม่');
+                btn.disabled = false; btn.textContent = '✦ ยืนยันการชำระเงิน';
+            }
+        }
+
+        function showPayMsg(type, text) {
+            const m = document.getElementById('payMessage');
+            m.className = `auth-message show ${type}`;
+            m.textContent = text;
+        }
+
+        async function loadDefaultAddress() {
+            try {
+                const session = await getSession();
+                if (!session) return;
+                
+                const res = await fetch('/api/addresses');
+                const data = await res.json();
+                
+                if (data.success && data.addresses && data.addresses.length > 0) {
+                    const defAddr = data.addresses.find(a => a.is_default) || data.addresses[0];
+                    
+                    const nameInput = document.getElementById('ship-name');
+                    const phoneInput = document.getElementById('ship-phone');
+                    const addressInput = document.getElementById('ship-address');
+                    
+                    if (!nameInput.value) nameInput.value = defAddr.recipient_name || '';
+                    if (!phoneInput.value) phoneInput.value = defAddr.phone || '';
+                    
+                    const fullAddr = [
+                        defAddr.address_line, 
+                        defAddr.district, 
+                        defAddr.amphoe, 
+                        defAddr.province, 
+                        defAddr.postal_code
+                    ].filter(Boolean).join(' ');
+                    
+                    if (!addressInput.value) addressInput.value = fullAddr;
+                }
+            } catch (err) {
+                console.error("Failed to load address", err);
+            }
+        }
+
+        loadCart();
+        loadDefaultAddress();
+    </script>
+</body>
+</html>

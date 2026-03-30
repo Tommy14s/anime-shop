@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เลือกซื้อสินค้า - Anime Shop</title>
+    <link rel="stylesheet" href="main.css">
+    <style>
+        .cart-page-header {
+            margin-bottom: 10px;
+        }
+        .cart-layout {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            margin-top: 20px;
+        }
+        .cart-items-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .category-header {
+            font-size: 1.2rem;
+            color: var(--accent-primary-light);
+            margin-top: 10px;
+            margin-bottom: 5px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .cart-item-card {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            gap: 20px;
+            transition: var(--transition-fast);
+        }
+        .cart-item-card:hover {
+            border-color: rgba(108, 92, 231, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .cart-item-card.selected {
+            border-color: var(--accent-primary);
+            background: rgba(108, 92, 231, 0.12);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            transform: translateY(-2px);
+        }
+        .cart-item-img {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--radius-sm);
+            object-fit: cover;
+            flex-shrink: 0;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .cart-item-details {
+            flex: 1;
+        }
+        .cart-item-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+        }
+        .cart-item-price {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+        .cart-item-price strong {
+            color: var(--accent-primary-light);
+            font-weight: 600;
+        }
+        .cart-item-stock {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            display: inline-block;
+            background: rgba(255,255,255,0.05);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .qty-control {
+            display: flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            padding: 4px;
+        }
+        .qty-btn {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.05);
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: var(--transition-fast);
+        }
+        .qty-btn:hover:not(:disabled) {
+            background: var(--accent-primary);
+            color: #fff;
+        }
+        .qty-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .qty-input {
+            width: 45px;
+            text-align: center;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-weight: 600;
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+        .qty-input::-webkit-outer-spin-button,
+        .qty-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .cart-item-total {
+            width: 100px;
+            text-align: right;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+        .cart-item-card.selected .cart-item-total {
+            color: var(--accent-gold);
+        }
+        
+        /* Summary Box */
+        .cart-summary-sticky {
+            width: 340px;
+            position: sticky;
+            top: 100px;
+            flex-shrink: 0;
+        }
+        .cart-summary-inner {
+            background: rgba(10, 10, 26, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(108, 92, 231, 0.2);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        .cart-summary-header {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        @media (max-width: 900px) {
+            .cart-layout {
+                flex-direction: column;
+            }
+            .cart-summary-sticky {
+                width: 100%;
+                position: static;
+                order: -1; /* Show summary on top for mobile */
+                margin-bottom: 10px;
+            }
+        }
+        @media (max-width: 600px) {
+            .cart-item-card {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 16px;
+                gap: 12px;
+            }
+            .cart-item-img {
+                width: 100%;
+                height: 160px;
+            }
+            .cart-item-controls {
+                justify-content: space-between;
+                margin-top: 5px;
+                padding-top: 10px;
+                border-top: 1px dashed rgba(255,255,255,0.1);
+            }
+            .cart-item-total {
+                text-align: right;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="nav-placeholder" data-active="cart"></div>
+
+    <section class="cart-section" style="padding-top: 100px;">
+        <div class="container">
+            <div class="cart-page-header">
+                <h1 class="animate-fadeInUp">🛍️ เลือกซื้อสินค้า</h1>
+                <p class="animate-fadeInUp animate-delay-1">ปรับจำนวนสินค้าที่คุณต้องการสั่งซื้อและไปที่หน้าชำระเงิน</p>
+            </div>
+
+            <div class="cart-layout animate-fadeInUp animate-delay-2">
+                
+                <!-- Product List -->
+                <div class="cart-items-container" id="cart-container">
+                    <!-- Loaded dynamically -->
+                </div>
+
+                <!-- Summary Box -->
+                <div class="cart-summary-sticky">
+                    <div class="cart-summary-inner">
+                        <div class="cart-summary-header">
+                            <span>สรุปคำสั่งซื้อ</span>
+                            <span id="selected-count" style="font-size:1rem;color:var(--text-muted);font-weight:normal;">0 ชิ้น</span>
+                        </div>
+                        <div class="summary-row"><span>ยอดรวมสินค้า</span><span id="subtotal">0.00 บาท</span></div>
+                        <div class="summary-row discount-text">
+                            <span>ส่วนลด 10%<br><small style="color:var(--text-muted)">*เมื่อซื้อเกิน 5 ชิ้น</small></span>
+                            <span id="discount">-0.00 บาท</span>
+                        </div>
+                        <div class="summary-row"><span>VAT (7%)</span><span id="vat">0.00 บาท</span></div>
+                        <div class="summary-row total"><span>ยอดสุทธิ</span><span id="grand-total">0.00 บาท</span></div>
+                        <button class="auth-submit" id="checkout-btn" onclick="goPayment()">ดำเนินการชำระเงิน →</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="footer-bottom"><div class="container">Copyright © 2026 Anime Shop. All rights reserved.</div></div>
+
+    <script src="nav.js"></script>
+    <script src="db.js"></script>
+    <script>
+        // Combine all items
+        const allProducts = [
+            // Books
+            { id:1, name:"ฝืนลิขิตฟ้าฯ เล่ม 1", price:250, stock:5, img:"images/book1.jpg", cat:"📚 หนังสือ", qty:0 },
+            { id:2, name:"ฝืนลิขิตฟ้าฯ เล่ม 2", price:250, stock:20, img:"images/book2.jpg", cat:"📚 หนังสือ", qty:0 },
+            { id:3, name:"ฝืนลิขิตฟ้าฯ เล่ม 3", price:250, stock:50, img:"images/book3.jpg", cat:"📚 หนังสือ", qty:0 },
+            { id:4, name:"ฝืนลิขิตฟ้าฯ เล่ม 4", price:250, stock:47, img:"images/book4.jpg", cat:"📚 หนังสือ", qty:0 },
+            { id:5, name:"ฝืนลิขิตฟ้าฯ เล่ม 5", price:250, stock:56, img:"images/book5.jpg", cat:"📚 หนังสือ", qty:0 },
+            { id:6, name:"Special: ภาคพิเศษ", price:399, stock:23, img:"images/book6.jpg", cat:"📚 หนังสือ", qty:0 },
+            { id:7, name:"ฝืนลิขิตฟ้าฯ เล่ม 7", price:250, stock:16, img:"images/toy1.jpg", cat:"📚 หนังสือ", qty:0 },
+            { id:8, name:"Box Set Limited", price:2500, stock:5, img:"images/toy2.jpg", cat:"📚 หนังสือ", qty:0 },
+            
+            // Souvenirs
+            { id:101, name:"ฟิกเกอร์ หวังหลิน (Ver.ชุดขาว)", price:4500, stock:10, img:"images/toy1.jpg", cat:"🎁 ของที่ระลึก", qty:0 },
+            { id:102, name:"สร้อยคอลูกปัดฝืนลิขิต", price:590, stock:15, img:"images/toy2.jpg", cat:"🎁 ของที่ระลึก", qty:0 },
+            { id:103, name:"เซ็ตพวงกุญแจอาวุธวิเศษ", price:150, stock:30, img:"images/toy3.jpg", cat:"🎁 ของที่ระลึก", qty:0 },
+            { id:104, name:"เสื้อยืดลายสำนักเหิงยั่ว", price:350, stock:20, img:"images/toy5.jpg", cat:"🎁 ของที่ระลึก", qty:0 },
+            
+            // Stickers
+            { id:201, name:"Official Poster: Key Visual A2", price:199, stock:25, img:"images/toy1.jpg", cat:"🏷️ สติกเกอร์ & โปสเตอร์", qty:0 },
+            { id:202, name:"เซ็ตสติกเกอร์ Chibi Characters", price:89, stock:40, img:"images/toy2.jpg", cat:"🏷️ สติกเกอร์ & โปสเตอร์", qty:0 },
+            { id:203, name:"Poster: ฉากปะทะตระกูลเถิง", price:159, stock:15, img:"images/toy3.jpg", cat:"🏷️ สติกเกอร์ & โปสเตอร์", qty:0 },
+            { id:204, name:"สติกเกอร์ลายยันต์และค่ายกล", price:99, stock:50, img:"images/toy5.jpg", cat:"🏷️ สติกเกอร์ & โปสเตอร์", qty:0 }
+        ];
+
+        function renderCartList() {
+            const container = document.getElementById('cart-container');
+            let html = '';
+            let currentCat = '';
+
+            allProducts.forEach((item, index) => {
+                // Category Header
+                if (item.cat !== currentCat) {
+                    html += `<h3 class="category-header">${item.cat}</h3>`;
+                    currentCat = item.cat;
+                }
+
+                const isSelected = item.qty > 0;
+                const total = item.price * item.qty;
+
+                html += `
+                <div class="cart-item-card ${isSelected ? 'selected' : ''}">
+                    <img src="${item.img}" alt="${item.name}" class="cart-item-img">
+                    <div class="cart-item-details">
+                        <div class="cart-item-title">${item.name}</div>
+                        <div class="cart-item-price">ชิ้นละ <strong>${item.price.toLocaleString()} ฿</strong></div>
+                        <div class="cart-item-stock">คงเหลือ: ${item.stock}</div>
+                    </div>
+                    <div class="cart-item-controls">
+                        <div class="qty-control">
+                            <button class="qty-btn" onclick="changeQty(${index}, -1)" ${item.qty <= 0 ? 'disabled' : ''}>-</button>
+                            <input type="number" class="qty-input" value="${item.qty}" min="0" max="${item.stock}" onchange="setQty(${index}, this.value)">
+                            <button class="qty-btn" onclick="changeQty(${index}, 1)" ${item.qty >= item.stock ? 'disabled' : ''}>+</button>
+                        </div>
+                        <div class="cart-item-total">
+                            ${total > 0 ? total.toLocaleString() + ' ฿' : '0 ฿'}
+                        </div>
+                    </div>
+                </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            calcTotal();
+        }
+
+        function changeQty(index, amount) {
+            const item = allProducts[index];
+            let newQty = item.qty + amount;
+            if (newQty < 0) newQty = 0;
+            if (newQty > item.stock) newQty = item.stock;
+            item.qty = newQty;
+            renderCartList();
+        }
+
+        function setQty(index, value) {
+            const item = allProducts[index];
+            let newQty = parseInt(value);
+            if (isNaN(newQty) || newQty < 0) newQty = 0;
+            if (newQty > item.stock) {
+                alert(`สินค้าหมด! มีเพียง ${item.stock} ชิ้น`);
+                newQty = item.stock;
+            }
+            item.qty = newQty;
+            renderCartList();
+        }
+
+        function calcTotal() {
+            let sub = 0;
+            let count = 0;
+            
+            allProducts.forEach(p => {
+                sub += p.price * p.qty;
+                count += p.qty;
+            });
+
+            document.getElementById('selected-count').innerText = `${count} ชิ้น`;
+            const btn = document.getElementById('checkout-btn');
+
+            if (count === 0) {
+                ['subtotal', 'discount', 'vat', 'grand-total'].forEach(id => {
+                    document.getElementById(id).innerText = '0.00 บาท';
+                });
+                btn.disabled = true;
+                return;
+            }
+
+            btn.disabled = false;
+            let disc = count >= 5 ? sub * 0.1 : 0;
+            let after = sub - disc;
+            let vat = after * 0.07;
+            let grand = after + vat;
+
+            document.getElementById('subtotal').innerText = sub.toLocaleString(undefined, {minimumFractionDigits: 2}) + ' บาท';
+            document.getElementById('discount').innerText = '-' + disc.toLocaleString(undefined, {minimumFractionDigits: 2}) + ' บาท';
+            document.getElementById('vat').innerText = vat.toLocaleString(undefined, {minimumFractionDigits: 2}) + ' บาท';
+            document.getElementById('grand-total').innerText = grand.toLocaleString(undefined, {minimumFractionDigits: 2}) + ' บาท';
+        }
+
+        async function goPayment() {
+            const selected = allProducts.filter(p => p.qty > 0);
+            if (selected.length === 0) {
+                alert('กรุณาเลือกสินค้าอย่างน้อย 1 ชิ้น');
+                return;
+            }
+            
+            const session = await getSession();
+            if (!session) {
+                alert('กรุณาเข้าสู่ระบบก่อนทำการสั่งซื้อ');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Save to sessionStorage for payment.html
+            sessionStorage.setItem('checkout_cart', JSON.stringify(selected));
+            window.location.href = 'payment.html';
+        }
+
+        // Initialize
+        renderCartList();
+    </script>
+</body>
+</html>

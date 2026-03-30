@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ติดต่อเรา - Anime Shop</title>
+    <link rel="stylesheet" href="main.css">
+</head>
+<body>
+    <div id="nav-placeholder" data-active="contact"></div>
+
+    <header class="page-header">
+        <div class="container">
+            <h1 class="animate-fadeInUp">📬 ติดต่อเรา</h1>
+            <p class="animate-fadeInUp animate-delay-1">มีคำถาม? ส่งข้อความถึงเราได้เลย</p>
+        </div>
+    </header>
+
+    <section class="contact-section">
+        <div class="container">
+            <div class="contact-layout">
+                <!-- Contact Info -->
+                <div class="contact-info-card">
+                    <h2>ข้อมูลติดต่อ</h2>
+                    <div class="contact-info-item">
+                        <div class="contact-icon">📍</div>
+                        <div class="contact-detail">
+                            <h4>ที่อยู่</h4>
+                            <p>123 ถนนสุขุมวิท แขวงคลองเตย เขตคลองเตย กรุงเทพฯ 10110</p>
+                        </div>
+                    </div>
+                    <div class="contact-info-item">
+                        <div class="contact-icon">📞</div>
+                        <div class="contact-detail">
+                            <h4>โทรศัพท์</h4>
+                            <p>02-123-4567</p>
+                        </div>
+                    </div>
+                    <div class="contact-info-item">
+                        <div class="contact-icon">✉️</div>
+                        <div class="contact-detail">
+                            <h4>อีเมล</h4>
+                            <p>contact@animeshop.com</p>
+                        </div>
+                    </div>
+                    <div class="contact-info-item">
+                        <div class="contact-icon">🕐</div>
+                        <div class="contact-detail">
+                            <h4>เวลาทำการ</h4>
+                            <p>จันทร์ - ศุกร์: 09:00 - 18:00<br>เสาร์ - อาทิตย์: 10:00 - 16:00</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Form -->
+                <div class="contact-form-card">
+                    <h2>ส่งข้อความ</h2>
+                    <div id="contactMsg" class="auth-message"></div>
+                    <form onsubmit="sendMessage(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="c-name">ชื่อ *</label>
+                                <input type="text" id="c-name" placeholder="ชื่อของคุณ" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="c-email">อีเมล *</label>
+                                <input type="email" id="c-email" placeholder="อีเมลของคุณ" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="c-subject">หัวข้อ</label>
+                            <input type="text" id="c-subject" placeholder="หัวข้อที่ต้องการติดต่อ">
+                        </div>
+                        <div class="form-group">
+                            <label for="c-message">ข้อความ *</label>
+                            <textarea id="c-message" class="review-textarea" placeholder="รายละเอียดข้อความของคุณ..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary">📤 ส่งข้อความ</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Message History -->
+            <div class="messages-history" id="msgHistory" style="display:none">
+                <h2>📨 ข้อความที่ส่งแล้ว</h2>
+                <div id="msgList"></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="footer-bottom"><div class="container">Copyright © 2026 Anime Shop. All rights reserved.</div></div>
+
+    <script src="nav.js"></script>
+    <script src="db.js"></script>
+    <script>
+        // Auto-fill if logged in
+        async function initContact() {
+            const session = await getSession();
+            if(session){
+                const user = await getUserProfile(session.id);
+                if(user){
+                    document.getElementById('c-name').value = user.display_name || '';
+                    document.getElementById('c-email').value = user.email || '';
+                }
+                await loadMessages();
+            }
+        }
+
+        async function sendMessage(e) {
+            e.preventDefault();
+            const name = document.getElementById('c-name').value.trim();
+            const email = document.getElementById('c-email').value.trim();
+            const subject = document.getElementById('c-subject').value.trim();
+            const message = document.getElementById('c-message').value.trim();
+
+            if(!name||!email||!message){showCMsg('error','กรุณากรอกข้อมูลให้ครบ');return;}
+
+            const session = await getSession();
+            const userId = session ? session.id : null;
+
+            const ok = await submitContact(userId, name, email, subject, message);
+            if(ok){
+                showCMsg('success','ส่งข้อความสำเร็จ! เราจะตอบกลับโดยเร็ว');
+                document.getElementById('c-subject').value = '';
+                document.getElementById('c-message').value = '';
+                if(userId) await loadMessages();
+            } else {
+                showCMsg('error','เกิดข้อผิดพลาด กรุณาลองใหม่');
+            }
+        }
+
+        function showCMsg(t,m){const el=document.getElementById('contactMsg');el.className=`auth-message show ${t}`;el.textContent=m;}
+
+        async function loadMessages() {
+            const msgs = await getUserContacts();
+            if(msgs.length > 0){
+                document.getElementById('msgHistory').style.display = 'block';
+                document.getElementById('msgList').innerHTML = msgs.map(m => `
+                    <div class="message-card">
+                        <div class="msg-subject">${m.subject || 'ไม่มีหัวข้อ'}</div>
+                        <div class="msg-body">${m.message}</div>
+                        <div class="msg-date">📅 ${m.created_at}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        initContact();
+    </script>
+</body>
+</html>

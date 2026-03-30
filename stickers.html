@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สติกเกอร์และโปสเตอร์ - Anime Shop</title>
+    <link rel="stylesheet" href="main.css">
+</head>
+<body>
+    <div id="nav-placeholder" data-active="stickers"></div>
+
+    <header class="page-header">
+        <div class="container">
+            <h1 class="animate-fadeInUp">โปสเตอร์และสติกเกอร์ (Artworks)</h1>
+            <p class="animate-fadeInUp animate-delay-1">ตกแต่งผนังและอุปกรณ์ของคุณด้วยลายเส้นสุดอลังการจากอนิเมะ</p>
+        </div>
+    </header>
+
+    <section class="products-section">
+        <div class="container">
+            <div class="products-grid" id="stickerGrid"></div>
+        </div>
+    </section>
+
+    <div class="footer-top"><div class="container"><div class="footer-top-con">
+        <div class="footer-top-item"><h4>กิจกรรม</h4><p>ติดตามกิจกรรมล่าสุดได้ที่หน้าหลัก</p></div>
+        <div class="footer-top-item"><h4>เกี่ยวกับเรา</h4><p>"ศูนย์กลางข้อมูลข่าวสาร Renegade Immortal"</p></div>
+        <div class="footer-top-item"><h4>Social Link</h4><div class="social-links"><a href="#" class="social-link">FB</a><a href="#" class="social-link">TW</a><a href="#" class="social-link">G+</a></div></div>
+    </div></div></div>
+    <div class="footer-bottom"><div class="container">Copyright © 2026 Anime Shop. All rights reserved.</div></div>
+
+    <script src="nav.js"></script>
+    <script src="db.js"></script>
+    <script>
+        const items = [
+            { id:201, name:"Official Poster: Key Visual A2", desc:"โปสเตอร์ลายเปิดตัวอนิเมะ ขนาด A2 กระดาษอาร์ตมันหนาพิเศษ", price:199, img:"images/toy1.jpg" },
+            { id:202, name:"เซ็ตสติกเกอร์ Chibi Characters", desc:"รวมตัวละครหลักในรูปแบบ Chibi น่ารัก กันน้ำได้", price:89, img:"images/toy2.jpg" },
+            { id:203, name:"Poster: ฉากปะทะตระกูลเถิง", desc:"ภาพซีนอารมณ์สุดเดือด ขนาด A3 เหมาะสำหรับใส่กรอบ", price:159, img:"images/toy3.jpg" },
+            { id:204, name:"สติกเกอร์ลายยันต์และค่ายกล", desc:"สำหรับติด Laptop หรือเคสโทรศัพท์ ลายเส้นคมชัด", price:99, img:"images/toy5.jpg" },
+        ];
+        async function addWish(id){const s=await getSession();if(!s){alert('กรุณาเข้าสู่ระบบก่อน');window.location.href='login.html';return;}const b=items.find(x=>x.id===id);if(b&&await addToWishlist(s.id,b.id,b.name,b.img,b.price))alert('❤ เพิ่มในรายการโปรดแล้ว!');}
+        document.getElementById('stickerGrid').innerHTML = items.map(b => `
+            <div class="product-card reveal">
+                <div class="product-card-img"><img src="${b.img}" alt="${b.name}"></div>
+                <div class="product-card-body">
+                    <h3>${b.name}</h3><p>${b.desc}</p>
+                    <a href="cart.html" class="buy-btn">สั่งซื้อ ${b.price.toLocaleString()} บาท</a>
+                    <button onclick="addWish(${b.id})" style="background:none;border:none;color:var(--accent-secondary);cursor:pointer;margin-left:8px;font-size:1.2rem" title="เพิ่มในรายการโปรด">♥</button>
+                </div>
+            </div>
+        `).join('');
+    </script>
+</body>
+</html>

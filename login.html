@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="เข้าสู่ระบบ Anime Shop - ฝืนลิขิตฟ้าข้าขอเป็นเซียน">
+    <title>เข้าสู่ระบบ - Anime Shop</title>
+    <link rel="stylesheet" href="main.css">
+</head>
+<body>
+    <div id="nav-placeholder" data-active=""></div>
+
+    <section class="auth-section">
+        <div class="auth-bg"><img src="images/login-bg.jpg" alt="Background"></div>
+        <div class="auth-floating-shapes">
+            <div class="auth-shape auth-shape-1"></div>
+            <div class="auth-shape auth-shape-2"></div>
+            <div class="auth-shape auth-shape-3"></div>
+        </div>
+
+        <div class="auth-container">
+            <div class="auth-side-panel animate-slideInLeft">
+                <div class="auth-side-content">
+                    <div class="auth-side-logo">✦</div>
+                    <h2>ยินดีต้อนรับสู่<br><span class="gradient-text">โลกเซียน</span></h2>
+                    <p>เข้าสู่ระบบเพื่อเข้าถึงสินค้า สะสมของรัก และติดตามคำสั่งซื้อของคุณ</p>
+                    <div class="auth-side-features">
+                        <div class="auth-feature">
+                            <span class="auth-feature-icon">🛒</span>
+                            <span>สั่งซื้อสินค้าสุดพิเศษ</span>
+                        </div>
+                        <div class="auth-feature">
+                            <span class="auth-feature-icon">💜</span>
+                            <span>บันทึกรายการโปรด</span>
+                        </div>
+                        <div class="auth-feature">
+                            <span class="auth-feature-icon">📦</span>
+                            <span>ติดตามการจัดส่ง</span>
+                        </div>
+                        <div class="auth-feature">
+                            <span class="auth-feature-icon">⭐</span>
+                            <span>รีวิวและให้คะแนน</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-card animate-fadeInUp">
+                <div class="auth-card-header">
+                    <div class="auth-card-icon">🔑</div>
+                    <h2>เข้าสู่ระบบ</h2>
+                    <p>กรอกข้อมูลเพื่อเข้าสู่ระบบ</p>
+                </div>
+                <div id="loginMessage" class="auth-message"></div>
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="login-username">
+                            <span class="label-icon">👤</span> ชื่อผู้ใช้ หรือ อีเมล
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="login-username" placeholder="กรอกชื่อผู้ใช้หรืออีเมล" required autocomplete="username">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">
+                            <span class="label-icon">🔒</span> รหัสผ่าน
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="password" id="login-password" placeholder="กรอกรหัสผ่าน" required autocomplete="current-password">
+                            <button type="button" class="toggle-password" onclick="togglePasswordVisibility(this)" aria-label="แสดง/ซ่อนรหัสผ่าน">👁️</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="auth-submit" id="loginBtn">
+                        <span class="btn-text">เข้าสู่ระบบ</span>
+                        <span class="btn-loader" style="display:none">⟳</span>
+                    </button>
+                </form>
+                <div class="auth-divider">
+                    <span>หรือ</span>
+                </div>
+                <div class="auth-footer">
+                    <p>ยังไม่มีบัญชี? <a href="register.html">สมัครสมาชิกที่นี่ →</a></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="footer-bottom"><div class="container">Copyright © 2026 Anime Shop. All rights reserved.</div></div>
+
+    <script src="nav.js"></script>
+    <script src="db.js?v=2"></script>
+    <script>
+        function showMsg(type, text) {
+            const m = document.getElementById('loginMessage');
+            m.className = `auth-message show ${type}`;
+            m.textContent = text;
+        }
+
+        function togglePasswordVisibility(btn) {
+            const input = btn.previousElementSibling;
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                btn.textContent = '👁️';
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('login-username').value.trim();
+            const p = document.getElementById('login-password').value;
+            if (!u || !p) { showMsg('error', 'กรุณากรอกข้อมูลให้ครบ'); return; }
+
+            const btn = document.getElementById('loginBtn');
+            const btnText = btn.querySelector('.btn-text');
+            const btnLoader = btn.querySelector('.btn-loader');
+            btn.disabled = true;
+            btnText.textContent = 'กำลังเข้าสู่ระบบ...';
+            btnLoader.style.display = 'inline-block';
+
+            const result = await loginUser(u, p);
+            if (result.success) {
+                showMsg('success', result.message);
+                btn.classList.add('success');
+                btnText.textContent = '✓ สำเร็จ!';
+                btnLoader.style.display = 'none';
+                setTimeout(() => window.location.href = 'main.html', 1200);
+            } else {
+                showMsg('error', result.message);
+                btn.disabled = false;
+                btnText.textContent = 'เข้าสู่ระบบ';
+                btnLoader.style.display = 'none';
+                // Shake animation
+                btn.classList.add('shake');
+                setTimeout(() => btn.classList.remove('shake'), 500);
+            }
+        }
+
+        (async () => { const s = await getSession(); if (s) window.location.href = 'main.html'; })();
+    </script>
+</body>
+</html>

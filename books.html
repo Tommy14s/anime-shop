@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>หนังสือ - Anime Shop</title>
+    <link rel="stylesheet" href="main.css">
+</head>
+<body>
+    <div id="nav-placeholder" data-active="books"></div>
+
+    <header class="page-header">
+        <div class="container">
+            <h1 class="animate-fadeInUp">คลังหนังสือการ์ตูนและนิยาย</h1>
+            <p class="animate-fadeInUp animate-delay-1">รวมรวมผลงาน "ฝืนลิขิตฟ้าข้าขอเป็นเซียน" ทุกภาค ทุกเล่ม</p>
+        </div>
+    </header>
+
+    <section class="products-section">
+        <div class="container">
+            <div class="products-grid" id="booksGrid"></div>
+        </div>
+    </section>
+
+    <div class="footer-top"><div class="container"><div class="footer-top-con">
+        <div class="footer-top-item"><h4>กิจกรรม</h4><p>ติดตามกิจกรรมล่าสุดได้ที่หน้าหลัก</p></div>
+        <div class="footer-top-item"><h4>เกี่ยวกับเรา</h4><p>"ศูนย์กลางข้อมูลข่าวสาร Renegade Immortal"</p></div>
+        <div class="footer-top-item"><h4>Social Link</h4><div class="social-links"><a href="#" class="social-link">FB</a><a href="#" class="social-link">TW</a><a href="#" class="social-link">G+</a></div></div>
+    </div></div></div>
+    <div class="footer-bottom"><div class="container">Copyright © 2026 Anime Shop. All rights reserved.</div></div>
+
+    <script src="nav.js"></script>
+    <script src="db.js"></script>
+    <script>
+        const books = [
+            { id:1, name:"ฝืนลิขิตฟ้าฯ เล่ม 1", desc:"จุดเริ่มต้นของหวังหลิน เด็กหนุ่มผู้ไร้รากวิญญาณ", price:250, img:"images/book1.jpg" },
+            { id:2, name:"ฝืนลิขิตฟ้าฯ เล่ม 2", desc:"การฝึกตนในสำนักเหิงยั่ว และความลับลูกปัดฝืนลิขิต", price:250, img:"images/book2.jpg" },
+            { id:3, name:"ฝืนลิขิตฟ้าฯ เล่ม 3", desc:"ก้าวสู่โลกภายนอก การต่อสู้เพื่อแย่งชิงทรัพยากร", price:250, img:"images/book3.jpg" },
+            { id:4, name:"ฝืนลิขิตฟ้าฯ เล่ม 4", desc:"เส้นทางโลหิต การล้างแค้นตระกูลเถิง", price:250, img:"images/book4.jpg" },
+            { id:5, name:"ฝืนลิขิตฟ้าฯ เล่ม 5", desc:"เข้าสู่แดนเซียนโบราณ ปริศนาแห่งซือถูหนาน", price:250, img:"images/book5.jpg" },
+            { id:6, name:"Special: ภาคพิเศษ", desc:"รวมภาพ Art Work และเบื้องหลังตัวละคร", price:399, img:"images/book6.jpg" },
+            { id:7, name:"ฝืนลิขิตฟ้าฯ เล่ม 7", desc:"การจุติใหม่และการเดินทางในแดนเทพโบราณ", price:250, img:"images/toy1.jpg" },
+            { id:8, name:"Box Set Limited", desc:"รวมเล่ม 1-8 พร้อมกล่องสะสมลายพู่กันจีน", price:2500, img:"images/toy2.jpg" },
+            { id:9, name:"นิยายแปลไทย เล่มล่าสุด", desc:"เนื้อหาเข้มข้น แปลโดยทีมงานมืออาชีพ", price:300, img:"images/toy3.jpg" },
+            { id:10, name:"Official Fanbook", desc:"ข้อมูลตัวละคร แผนที่โลกเซียน และไทม์ไลน์เรื่องราว", price:450, img:"images/toy4.jpg" },
+            { id:11, name:"ฝืนลิขิตฟ้าฯ เล่ม 4 (Reprint)", desc:"เส้นทางโลหิต การล้างแค้นตระกูลเถิง", price:250, img:"images/2.jpg" },
+            { id:12, name:"ฝืนลิขิตฟ้าฯ เล่ม 5 (Reprint)", desc:"เข้าสู่แดนเซียนโบราณ ปริศนาแห่งซือถูหนาน", price:250, img:"images/3.jpg" },
+        ];
+
+        async function addWish(id) {
+            const s = await getSession();
+            if(!s){alert('กรุณาเข้าสู่ระบบก่อน');window.location.href='login.html';return;}
+            const b = books.find(x=>x.id===id);
+            if(b && await addToWishlist(s.id, b.id, b.name, b.img, b.price)) alert('❤ เพิ่มในรายการโปรดแล้ว!');
+        }
+
+        document.getElementById('booksGrid').innerHTML = books.map(b => `
+            <div class="product-card reveal">
+                <div class="product-card-img"><img src="${b.img}" alt="${b.name}"></div>
+                <div class="product-card-body">
+                    <h3>${b.name}</h3>
+                    <p>${b.desc}</p>
+                    <a href="cart.html" class="buy-btn">สั่งซื้อ ${b.price.toLocaleString()} บาท</a>
+                    <button onclick="addWish(${b.id})" style="background:none;border:none;color:var(--accent-secondary);cursor:pointer;margin-left:8px;font-size:1.2rem" title="เพิ่มในรายการโปรด">♥</button>
+                </div>
+            </div>
+        `).join('');
+    </script>
+</body>
+</html>
